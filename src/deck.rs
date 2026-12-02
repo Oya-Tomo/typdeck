@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use tokio::sync::watch;
 use typst::diag::{SourceDiagnostic, Warned};
+use typst::layout::Size;
 use typst_kit::diagnostics::{self, DiagnosticFormat, termcolor};
 use typst_kit::watcher::Watcher;
 use typst_layout::PagedDocument;
@@ -31,6 +32,16 @@ impl Deck {
     pub fn slide(&self, id: &str) -> Option<&Slide> {
         self.slides.iter().find(|slide| slide.id == id)
     }
+
+    /// The width-to-height ratio of the first slide, which the viewer lays
+    /// out every slide with. Falls back to 16:9 without a usable first slide.
+    pub fn aspect_ratio(&self) -> f64 {
+        self.slides
+            .first()
+            .map(|slide| slide.size.aspect_ratio().get())
+            .filter(|ratio| ratio.is_normal())
+            .unwrap_or(16.0 / 9.0)
+    }
 }
 
 #[derive(Clone)]
@@ -41,10 +52,12 @@ pub struct Slide {
     /// SVG markup that scales to its container. It keeps images such as
     /// animated GIFs in their original format.
     pub svg: Arc<str>,
+    /// The size of the page.
+    pub size: Size,
 }
 
 impl Slide {
-    fn new(svg: &str) -> Self {
+    fn new(svg: &str, size: Size) -> Self {
         // Typst sizes the root element in points, which an inline style
         // overrides. Links open in a new tab to keep the presentation open.
         let svg = svg
@@ -56,6 +69,7 @@ impl Slide {
         Self {
             id: format!("{:016x}", hasher.finish()),
             svg: svg.into(),
+            size,
         }
     }
 }
@@ -125,7 +139,7 @@ impl Sources {
         Ok(document
             .pages()
             .iter()
-            .map(|page| Slide::new(&typst_svg::svg(page, &options)))
+            .map(|page| Slide::new(&typst_svg::svg(page, &options), page.frame.size()))
             .collect())
     }
 

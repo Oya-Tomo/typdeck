@@ -54,6 +54,8 @@ viewer:    http://127.0.0.1:3000/viewer
 presenter: http://127.0.0.1:3000/presenter
 ```
 
+To check the flow between slides, open the viewer with `cols`, such as `/viewer?cols=3`. The current slide comes first, followed by the next ones in that many columns (up to 8) and as many rows as fit the window.
+
 ### Options
 
 | Option | Description |
@@ -70,6 +72,7 @@ presenter: http://127.0.0.1:3000/presenter
 | `→` `↓` `PageDown` `Space` | Next slide |
 | `←` `↑` `PageUp` `Backspace` | Previous slide |
 | `Home` / `End` | First / last slide |
+| `+` (or `=`) / `-` | More / fewer columns (viewer only) |
 
 ## Speaker Notes
 

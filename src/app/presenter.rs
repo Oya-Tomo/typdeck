@@ -16,7 +16,7 @@ use topcoat::{
     view::{Unescaped, View, component, emit, live, svg::ViewBox, view},
 };
 
-use super::{current_slide, slides, viewer};
+use super::{current_slide, preview, viewer};
 use crate::deck::Slide;
 use crate::notes::{self, Note};
 use crate::presentation::Presentation;
@@ -311,18 +311,6 @@ async fn overview(slides: &[Slide], current: usize) -> Result<impl View> {
                 </button>
             }
         </nav>
-    })
-}
-
-/// A slide as an image, which does not need to be interactive.
-#[component]
-async fn preview(slide: &Slide, style: &str) -> Result<impl View> {
-    Ok(view! {
-        <img
-            src=(href!(slides::slide, slides::SlideId(&slide.id)))
-            alt=""
-            style=(format!("display: block; width: 100%; object-fit: contain; {style}"))
-        >
     })
 }
 
