@@ -8,11 +8,12 @@ use topcoat::{
     Result,
     asset::{AssetBundle, RouterBuilderAssetExt},
     context::{Cx, app_context},
-    router::{Router, RouterBuilderDiscoverExt, Slot, layout, module_router},
+    router::{Router, RouterBuilderDiscoverExt, Slot, href, layout, module_router},
     runtime::{Event, RouterBuilderRuntimeExt, connected, procedure},
     view::{Unescaped, View, component, emit, live, view},
 };
 
+use crate::deck::Slide;
 use crate::presentation::Presentation;
 
 pub fn router(presentation: Presentation, assets: AssetBundle) -> Router {
@@ -71,6 +72,18 @@ async fn current_slide(cx: &Cx) -> Result<impl View> {
                 updates.changed().await;
             }
         }
+    })
+}
+
+/// A slide as an image, which does not need to be interactive.
+#[component]
+async fn preview(slide: &Slide, style: &str) -> Result<impl View> {
+    Ok(view! {
+        <img
+            src=(href!(slides::slide, slides::SlideId(&slide.id)))
+            alt=""
+            style=(format!("display: block; width: 100%; object-fit: contain; {style}"))
+        >
     })
 }
 
